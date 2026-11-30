@@ -131,6 +131,67 @@ class SettingsViewModel @Inject constructor(
     private val _mcpResetFailed = MutableStateFlow(false)
     val mcpResetFailed: StateFlow<Boolean> = _mcpResetFailed
 
+    private val _githubToken = MutableStateFlow("")
+    val githubToken: StateFlow<String> = _githubToken.asStateFlow()
+    private val _githubStatus = MutableStateFlow("Not connected")
+    val githubStatus: StateFlow<String> = _githubStatus.asStateFlow()
+    private val githubCredential = ProviderCredentialId.ApiKey("GitHub")
+
+    fun connectGitHub(token: String) {
+        val cleanToken = token.trim()
+        if (cleanToken.isBlank()) {
+            _githubStatus.value = "Token required"
+            return
+        }
+        _githubStatus.value = "Connecting..."
+        viewModelScope.launch(Dispatchers.IO) {
+            when (providerCredentialStore.write(githubCredential, cleanToken)) {
+                is CredentialStoreResult.Success -> {
+                    val request = Request.Builder()
+                        .url("https://api.github.com/user")
+                        .header("Authorization", "Bearer $cleanToken")
+                        .header("Accept", "application/vnd.github+json")
+                        .header("X-GitHub-Api-Version", "2022-11-28")
+                        .build()
+                    val status = try {
+                        okHttpClient.newCall(request).execute().use { response ->
+                            if (response.isSuccessful) {
+                                val login = org.json.JSONObject(response.body?.string().orEmpty())
+                                    .optString("login", "GitHub")
+                                "Connected as @$login"
+                            } else if (response.code == 401) {
+                                providerCredentialStore.remove(githubCredential)
+                                "Invalid token"
+                            } else {
+                                "GitHub error: ${response.code}"
+                            }
+                        }
+                    } catch (_: Exception) {
+                        "Connection failed"
+                    }
+                    withContext(Dispatchers.Main.immediate) {
+                        _githubStatus.value = status
+                        _githubToken.value = if (status.startsWith("Connected")) "" else cleanToken
+                    }
+                }
+                CredentialStoreResult.CredentialsMustBeReentered ->
+                    withContext(Dispatchers.Main.immediate) { _githubStatus.value = "Secure storage unavailable; re-enter credentials" }
+                CredentialStoreResult.StorageUnavailable ->
+                    withContext(Dispatchers.Main.immediate) { _githubStatus.value = "Could not save token securely" }
+            }
+        }
+    }
+
+    fun disconnectGitHub() {
+        viewModelScope.launch(Dispatchers.IO) {
+            providerCredentialStore.remove(githubCredential)
+            withContext(Dispatchers.Main.immediate) {
+                _githubToken.value = ""
+                _githubStatus.value = "Not connected"
+            }
+        }
+    }
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             // The MCP server only reads its secrets when a request arrives; check now so a lost
