@@ -97,6 +97,7 @@ fun SettingsScreen(
     val providerCredentialPersistenceState by viewModel.providerCredentialPersistenceState.collectAsState()
     val mcpConfigRecoveryState by viewModel.mcpConfigRecoveryState.collectAsState()
     val mcpResetFailed by viewModel.mcpResetFailed.collectAsState()
+    val githubStatus by viewModel.githubStatus.collectAsState()
 
     val providers = listOf(
         "Google Gemini",
@@ -170,6 +171,53 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(bottom = 32.dp)
         ) {
+            item {
+                var githubTokenInput by remember { mutableStateOf("") }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = CardBackground)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("GitHub", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Connect your GitHub account to let OpenDroid access repositories using your token.",
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(githubStatus, color = if (githubStatus.startsWith("Connected")) Color(0xFF4CAF50) else TextSecondary, fontSize = 12.sp)
+                        OutlinedTextField(
+                            value = githubTokenInput,
+                            onValueChange = { githubTokenInput = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Fine-grained personal access token") },
+                            placeholder = { Text("github_pat_...") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = {
+                                    viewModel.connectGitHub(githubTokenInput)
+                                    githubTokenInput = ""
+                                },
+                                enabled = githubTokenInput.isNotBlank()
+                            ) { Text("Connect") }
+                            OutlinedButton(onClick = viewModel::disconnectGitHub) {
+                                Text("Disconnect")
+                            }
+                        }
+                        Text(
+                            "Create a fine-grained token at github.com/settings/personal-access-tokens. Grant access only to selected repositories; Contents: Read and write, Metadata: Read, Pull requests: Read and write, Actions: Read.",
+                            color = TextSecondary,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
             item {
                 var languageExpanded by remember { mutableStateOf(false) }
                 val context = LocalContext.current
