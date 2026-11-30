@@ -64,6 +64,10 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.ui.platform.LocalContext
 import android.content.Context
+import android.app.Activity
+import com.opendroid.ai.core.i18n.AppLanguage
+import com.opendroid.ai.R
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -166,6 +170,51 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(bottom = 32.dp)
         ) {
+            item {
+                var languageExpanded by remember { mutableStateOf(false) }
+                val context = LocalContext.current
+                val language = AppLanguage.current(context)
+                val languageLabel = when (language) {
+                    AppLanguage.RUSSIAN -> stringResource(R.string.language_russian)
+                    AppLanguage.TAJIK -> stringResource(R.string.language_tajik)
+                    else -> stringResource(R.string.language_english)
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = CardBackground)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.language), color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box {
+                            OutlinedButton(onClick = { languageExpanded = true }) {
+                                Text(languageLabel)
+                            }
+                            DropdownMenu(
+                                expanded = languageExpanded,
+                                onDismissRequest = { languageExpanded = false }
+                            ) {
+                                listOf(
+                                    AppLanguage.ENGLISH to R.string.language_english,
+                                    AppLanguage.RUSSIAN to R.string.language_russian,
+                                    AppLanguage.TAJIK to R.string.language_tajik
+                                ).forEach { (code, titleRes) ->
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(titleRes)) },
+                                        onClick = {
+                                            languageExpanded = false
+                                            if (AppLanguage.set(context, code)) {
+                                                (context as? Activity)?.recreate()
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             if (providerCredentialRecoveryState == ProviderCredentialRecoveryState.CredentialsMustBeReentered) {
                 item {
                     Card(
