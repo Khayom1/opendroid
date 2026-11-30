@@ -12,7 +12,7 @@
     <string name="name_prompt">Как к вам обращаться?</string>
     <string name="name_hint">Введите ваше имя</string>
     <string name="birthday_prompt">Когда у вас день рождения?</string>
-    <string name="birthday_hint">например, ДД.ММ.ГГГГ</string>
+    <string name="birthday_hint">например, ММ/ДД/ГГГГ</string>
     <string name="pick_birthday">Выбрать дату рождения</string>
     <string name="please_enter_profile">Введите имя и дату рождения.</string>
     <string name="profile_save_error">Не удалось безопасно сохранить ваши данные. Попробуйте ещё раз.</string>
