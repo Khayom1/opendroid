@@ -12,7 +12,7 @@
     <string name="name_prompt">Шуморо чӣ ном гирам?</string>
     <string name="name_hint">Номи худро ворид кунед</string>
     <string name="birthday_prompt">Рӯзи таваллуди шумо кай аст?</string>
-    <string name="birthday_hint">масалан, РР.ММ.СССС</string>
+    <string name="birthday_hint">масалан, ММ/РР/СССС</string>
     <string name="pick_birthday">Интихоби рӯзи таваллуд</string>
     <string name="please_enter_profile">Лутфан ном ва санаи таваллудро ворид кунед.</string>
     <string name="profile_save_error">Маълумоти шуморо бехатар нигоҳ дошта натавонистем. Бори дигар кӯшиш кунед.</string>
