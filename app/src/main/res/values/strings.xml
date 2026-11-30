@@ -2,4 +2,26 @@
 <resources>
     <string name="app_name">OpenDroid</string>
     <string name="accessibility_service_desc">Provides autonomous UI interaction, screen reading, and navigation assistance for OpenDroid Agent control.</string>
+    <string name="language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Russian</string>
+    <string name="language_tajik">Tajik</string>
+    <string name="about_you">About You</string>
+    <string name="hello_opendroid">Hello! I am OpenDroid</string>
+    <string name="about_intro">Your open autonomous device assistant. Please introduce yourself so I can serve you personally.</string>
+    <string name="name_prompt">What should I call you?</string>
+    <string name="name_hint">Enter your name</string>
+    <string name="birthday_prompt">When is your birthday?</string>
+    <string name="birthday_hint">e.g. MM/DD/YYYY</string>
+    <string name="pick_birthday">Pick your birthday</string>
+    <string name="please_enter_profile">Please enter both your name and birth date.</string>
+    <string name="profile_save_error">Your details could not be saved securely. Please try again.</string>
+    <string name="lets_go">Let's Go</string>
+    <string name="permissions">Permissions</string>
+    <string name="grant_permissions">Grant Permissions</string>
+    <string name="permissions_setup">Permissions Setup</string>
+    <string name="permissions_intro">Let's give me permission so I can serve you well.</string>
+    <string name="permissions_details">To allow me to interact with your device, run commands, list files, and operate system features, some standard Android permissions are required.</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
 </resources>
