@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenDroid</string>
+    <string name="accessibility_service_desc">Иҷрои амалҳои худкор дар интерфейс, хондани экран ва роҳнамоӣ барои ёвари OpenDroid.</string>
+    <string name="language">Забон</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_tajik">Тоҷикӣ</string>
+    <string name="about_you">Дар бораи шумо</string>
+    <string name="hello_opendroid">Салом! Ман OpenDroid ҳастам</string>
+    <string name="about_intro">Ёвари кушода ва мустақили Android. Худро муаррифӣ кунед, то ба шумо шахсан кумак расонам.</string>
+    <string name="name_prompt">Шуморо чӣ ном гирам?</string>
+    <string name="name_hint">Номи худро ворид кунед</string>
+    <string name="birthday_prompt">Рӯзи таваллуди шумо кай аст?</string>
+    <string name="birthday_hint">масалан, РР.ММ.СССС</string>
+    <string name="pick_birthday">Интихоби рӯзи таваллуд</string>
+    <string name="please_enter_profile">Лутфан ном ва санаи таваллудро ворид кунед.</string>
+    <string name="profile_save_error">Маълумоти шуморо бехатар нигоҳ дошта натавонистем. Бори дигар кӯшиш кунед.</string>
+    <string name="lets_go">Оғоз</string>
+    <string name="permissions">Иҷозатҳо</string>
+    <string name="grant_permissions">Додани иҷозатҳо</string>
+    <string name="permissions_setup">Танзими иҷозатҳо</string>
+    <string name="permissions_intro">Биёед иҷозатҳоро диҳем, то ман ба шумо кумак карда тавонам.</string>
+    <string name="permissions_details">Барои ҳамкорӣ бо дастгоҳ, иҷрои фармонҳо, дидани файлҳо ва идора кардани имкониятҳои система баъзе иҷозатҳои стандартии Android лозиманд.</string>
+    <string name="cancel">Бекор кардан</string>
+    <string name="ok">Хуб</string>
+</resources>
