@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenDroid</string>
+    <string name="accessibility_service_desc">Обеспечивает автоматическое взаимодействие с интерфейсом, чтение экрана и навигацию для агента OpenDroid.</string>
+    <string name="language">Язык</string>
+    <string name="language_english">Английский</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_tajik">Тоҷикӣ</string>
+    <string name="about_you">О вас</string>
+    <string name="hello_opendroid">Привет! Я OpenDroid</string>
+    <string name="about_intro">Ваш открытый автономный помощник для Android. Представьтесь, чтобы я мог помогать вам персонально.</string>
+    <string name="name_prompt">Как к вам обращаться?</string>
+    <string name="name_hint">Введите ваше имя</string>
+    <string name="birthday_prompt">Когда у вас день рождения?</string>
+    <string name="birthday_hint">например, ММ/ДД/ГГГГ</string>
+    <string name="pick_birthday">Выбрать дату рождения</string>
+    <string name="please_enter_profile">Введите имя и дату рождения.</string>
+    <string name="profile_save_error">Не удалось безопасно сохранить ваши данные. Попробуйте ещё раз.</string>
+    <string name="lets_go">Начать</string>
+    <string name="permissions">Разрешения</string>
+    <string name="grant_permissions">Предоставить разрешения</string>
+    <string name="permissions_setup">Настройка разрешений</string>
+    <string name="permissions_intro">Давайте предоставим разрешения, чтобы я мог вам помогать.</string>
+    <string name="permissions_details">Чтобы взаимодействовать с устройством, выполнять команды, просматривать файлы и управлять системными функциями, необходимы стандартные разрешения Android.</string>
+    <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
+</resources>

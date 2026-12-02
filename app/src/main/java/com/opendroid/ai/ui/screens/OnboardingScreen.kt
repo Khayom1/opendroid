@@ -1,5 +1,6 @@
 package com.opendroid.ai.ui.screens
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,13 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.opendroid.ai.R
+import com.opendroid.ai.core.i18n.AppLanguage
 import com.opendroid.ai.ui.theme.*
 import com.opendroid.ai.ui.viewmodel.OnboardingViewModel
 
@@ -41,11 +46,9 @@ fun OnboardingScreen(
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
     var stage by remember { mutableStateOf(OnboardingStage.INTRODUCTION) }
     var showError by remember { mutableStateOf(false) }
 
-    // A user returning to a stored profile skips straight past the introduction, as before.
     LaunchedEffect(uiState.isLoading) {
         if (!uiState.isLoading && uiState.name.isNotBlank() && uiState.dateOfBirth.isNotBlank()) {
             stage = OnboardingStage.PERMISSION_PROMPT
@@ -57,9 +60,9 @@ fun OnboardingScreen(
             TopAppBar(
                 title = {
                     val titleText = when (stage) {
-                        OnboardingStage.INTRODUCTION -> "About You"
-                        OnboardingStage.PERMISSION_PROMPT -> "Permissions"
-                        OnboardingStage.PERMISSIONS -> "Grant Permissions"
+                        OnboardingStage.INTRODUCTION -> stringResource(R.string.about_you)
+                        OnboardingStage.PERMISSION_PROMPT -> stringResource(R.string.permissions)
+                        OnboardingStage.PERMISSIONS -> stringResource(R.string.grant_permissions)
                     }
                     Text(titleText, color = TextPrimary, fontWeight = FontWeight.Bold)
                 },
@@ -82,25 +85,52 @@ fun OnboardingScreen(
                         if (uiState.name.isBlank() || uiState.dateOfBirth.isBlank()) {
                             showError = true
                         } else {
-                            // The stage only advances once the profile is encrypted at rest.
                             viewModel.saveProfile { stage = OnboardingStage.PERMISSION_PROMPT }
                         }
                     },
                     modifier = Modifier.padding(padding)
                 )
             }
-            OnboardingStage.PERMISSION_PROMPT -> {
-                PermissionPromptPanel(
-                    onContinue = {
-                        stage = OnboardingStage.PERMISSIONS
-                    },
-                    modifier = Modifier.padding(padding)
-                )
-            }
-            OnboardingStage.PERMISSIONS -> {
-                PermissionsPanel(
-                    padding = padding,
-                    onFinished = { viewModel.completeOnboarding(onFinished) }
+            OnboardingStage.PERMISSION_PROMPT -> PermissionPromptPanel(
+                onContinue = { stage = OnboardingStage.PERMISSIONS },
+                modifier = Modifier.padding(padding)
+            )
+            OnboardingStage.PERMISSIONS -> PermissionsPanel(
+                padding = padding,
+                onFinished = { viewModel.completeOnboarding(onFinished) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguagePicker() {
+    val context = LocalContext.current
+    var expanded by remember { mutableStateOf(false) }
+    val language = AppLanguage.current(context)
+    val label = when (language) {
+        AppLanguage.RUSSIAN -> stringResource(R.string.language_russian)
+        AppLanguage.TAJIK -> stringResource(R.string.language_tajik)
+        else -> stringResource(R.string.language_english)
+    }
+    Box {
+        OutlinedButton(onClick = { expanded = true }) {
+            Text(stringResource(R.string.language) + ": " + label)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(
+                AppLanguage.ENGLISH to R.string.language_english,
+                AppLanguage.RUSSIAN to R.string.language_russian,
+                AppLanguage.TAJIK to R.string.language_tajik
+            ).forEach { (code, titleRes) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(titleRes)) },
+                    onClick = {
+                        expanded = false
+                        if (AppLanguage.set(context, code)) {
+                            (context as? Activity)?.recreate()
+                        }
+                    }
                 )
             }
         }
@@ -121,111 +151,71 @@ private fun IntroductionPanel(
     storageError: Boolean = false
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        LanguagePicker()
+        Spacer(modifier = Modifier.height(18.dp))
         Box(
-            modifier = Modifier
-                .size(130.dp)
-                .clip(CircleShape)
-                .background(CardBackground)
+            modifier = Modifier.size(130.dp).clip(CircleShape).background(CardBackground)
                 .border(2.5.dp, Brush.horizontalGradient(listOf(TextPrimary.copy(alpha = 0.4f), AccentCyan)), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(id = com.opendroid.ai.R.drawable.bot),
+                painter = painterResource(id = R.drawable.bot),
                 contentDescription = "OpenDroid Bot Avatar",
                 modifier = Modifier.size(120.dp)
             )
         }
-
         Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Hello! I am OpenDroid",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
-
+        Text(text = stringResource(R.string.hello_opendroid), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Spacer(modifier = Modifier.height(12.dp))
-
         Text(
-            text = "Your open autonomous device assistant. Please introduce yourself so I can serve you personally.",
-            fontSize = 14.sp,
-            color = TextSecondary,
+            text = stringResource(R.string.about_intro), fontSize = 14.sp, color = TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-
         if (profileMustBeReentered) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Your saved details could not be unlocked on this device, so they were " +
-                        "not kept. Nothing was stored unencrypted - please enter them again.",
-                color = AccentRed,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                text = "Your saved details could not be unlocked on this device, so they were not kept. Nothing was stored unencrypted - please enter them again.",
+                color = AccentRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
-
         Spacer(modifier = Modifier.height(28.dp))
-
         OutlinedTextField(
-            value = name,
-            onValueChange = onNameChange,
-            label = { Text("What should I call you?", color = TextSecondary) },
-            placeholder = { Text("Enter your name", color = TextSecondary.copy(alpha = 0.6f)) },
+            value = name, onValueChange = onNameChange,
+            label = { Text(stringResource(R.string.name_prompt), color = TextSecondary) },
+            placeholder = { Text(stringResource(R.string.name_hint), color = TextSecondary.copy(alpha = 0.6f)) },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = AccentCyan,
-                unfocusedBorderColor = BorderColor,
-                focusedLabelColor = TextPrimary,
-                unfocusedLabelColor = TextSecondary,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary,
-                cursorColor = TextPrimary
+                focusedBorderColor = AccentCyan, unfocusedBorderColor = BorderColor,
+                focusedLabelColor = TextPrimary, unfocusedLabelColor = TextSecondary,
+                focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = TextPrimary
             ),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth()
         )
-
         Spacer(modifier = Modifier.height(16.dp))
-
         var showDatePicker by remember { mutableStateOf(false) }
-
         OutlinedTextField(
-            value = dob,
-            onValueChange = onDobChange,
-            label = { Text("When is your birthday?", color = TextSecondary) },
-            placeholder = { Text("e.g. MM/DD/YYYY", color = TextSecondary.copy(alpha = 0.6f)) },
+            value = dob, onValueChange = onDobChange,
+            label = { Text(stringResource(R.string.birthday_prompt), color = TextSecondary) },
+            placeholder = { Text(stringResource(R.string.birthday_hint), color = TextSecondary.copy(alpha = 0.6f)) },
             trailingIcon = {
                 IconButton(onClick = { showDatePicker = true }) {
-                    Icon(
-                        imageVector = Icons.Default.DateRange,
-                        contentDescription = "Pick your birthday",
-                        tint = TextPrimary
-                    )
+                    Icon(Icons.Default.DateRange, contentDescription = stringResource(R.string.pick_birthday), tint = TextPrimary)
                 }
             },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = AccentCyan,
-                unfocusedBorderColor = BorderColor,
-                focusedLabelColor = TextPrimary,
-                unfocusedLabelColor = TextSecondary,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary,
-                cursorColor = TextPrimary
+                focusedBorderColor = AccentCyan, unfocusedBorderColor = BorderColor,
+                focusedLabelColor = TextPrimary, unfocusedLabelColor = TextSecondary,
+                focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = TextPrimary
             ),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onContinue() }),
             modifier = Modifier.fillMaxWidth()
         )
-
         if (showDatePicker) {
             val datePickerState = rememberDatePickerState(
                 initialSelectedDateMillis = parseDobToUtcMillis(dob),
@@ -234,69 +224,44 @@ private fun IntroductionPanel(
             DatePickerDialog(
                 onDismissRequest = { showDatePicker = false },
                 confirmButton = {
-                    TextButton(
-                        onClick = {
-                            datePickerState.selectedDateMillis?.let { millis ->
-                                onDobChange(formatUtcMillisAsDob(millis))
-                            }
-                            showDatePicker = false
-                        },
-                        enabled = datePickerState.selectedDateMillis != null
-                    ) { Text("OK", color = TextPrimary, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = {
+                        datePickerState.selectedDateMillis?.let { onDobChange(formatUtcMillisAsDob(it)) }
+                        showDatePicker = false
+                    }, enabled = datePickerState.selectedDateMillis != null) {
+                        Text(stringResource(R.string.ok), color = TextPrimary, fontWeight = FontWeight.Bold)
+                    }
                 },
                 dismissButton = {
                     TextButton(onClick = { showDatePicker = false }) {
-                        Text("Cancel", color = TextSecondary)
+                        Text(stringResource(R.string.cancel), color = TextSecondary)
                     }
                 }
-            ) {
-                DatePicker(state = datePickerState)
-            }
+            ) { DatePicker(state = datePickerState) }
         }
-
         if (showError) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Please enter both your name and birth date.",
-                color = AccentRed,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            Text(stringResource(R.string.please_enter_profile), color = AccentRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
-
         if (storageError) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Your details could not be saved securely. Please try again.",
-                color = AccentRed,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            Text(stringResource(R.string.profile_save_error), color = AccentRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
-
         Spacer(modifier = Modifier.height(32.dp))
-
         Button(
-            onClick = onContinue,
-            modifier = Modifier.fillMaxWidth().height(50.dp),
+            onClick = onContinue, modifier = Modifier.fillMaxWidth().height(50.dp),
             colors = ButtonDefaults.buttonColors(containerColor = TextPrimary, contentColor = DarkBackground),
             shape = RoundedCornerShape(8.dp)
-        ) {
-            Text("Let's Go", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        }
+        ) { Text(stringResource(R.string.lets_go), fontWeight = FontWeight.Bold, fontSize = 16.sp) }
     }
 }
 
-/** Parses a typed MM/DD/YYYY value into UTC millis for the picker, or null if not parseable. */
 private fun parseDobToUtcMillis(dob: String): Long? = runCatching {
     val format = java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.US).apply {
-        timeZone = java.util.TimeZone.getTimeZone("UTC")
-        isLenient = false
+        timeZone = java.util.TimeZone.getTimeZone("UTC"); isLenient = false
     }
     format.parse(dob.trim())?.time
 }.getOrNull()
 
-/** Formats picker UTC millis as the MM/DD/YYYY string the rest of onboarding expects. */
 private fun formatUtcMillisAsDob(millis: Long): String {
     val format = java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.US).apply {
         timeZone = java.util.TimeZone.getTimeZone("UTC")
@@ -305,70 +270,35 @@ private fun formatUtcMillisAsDob(millis: Long): String {
 }
 
 @Composable
-fun PermissionPromptPanel(
-    onContinue: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun PermissionPromptPanel(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier
-                .size(130.dp)
-                .clip(CircleShape)
-                .background(CardBackground)
+            modifier = Modifier.size(130.dp).clip(CircleShape).background(CardBackground)
                 .border(3.dp, Brush.horizontalGradient(listOf(AccentCyan, AccentPurple)), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(id = com.opendroid.ai.R.drawable.bot),
-                contentDescription = "OpenDroid Bot Avatar",
-                modifier = Modifier.size(120.dp)
-            )
+            Image(painter = painterResource(id = R.drawable.bot), contentDescription = "OpenDroid Bot Avatar", modifier = Modifier.size(120.dp))
         }
-
         Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Permissions Setup",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
-
+        Text(stringResource(R.string.permissions_setup), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Spacer(modifier = Modifier.height(16.dp))
-
         Text(
-            text = "Let's give me permission so I can serve you well",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = AccentCyan,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            stringResource(R.string.permissions_intro), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+            color = AccentCyan, textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-
         Spacer(modifier = Modifier.height(12.dp))
-
         Text(
-            text = "To allow me to interact with your device, run commands, list files, and operate system features, some standard Android permissions are required.",
-            fontSize = 14.sp,
-            color = TextSecondary,
+            stringResource(R.string.permissions_details), fontSize = 14.sp, color = TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-
         Spacer(modifier = Modifier.height(48.dp))
-
         Button(
-            onClick = onContinue,
-            modifier = Modifier.fillMaxWidth().height(50.dp),
+            onClick = onContinue, modifier = Modifier.fillMaxWidth().height(50.dp),
             colors = ButtonDefaults.buttonColors(containerColor = TextPrimary, contentColor = DarkBackground),
             shape = RoundedCornerShape(8.dp)
-        ) {
-            Text("Grant Permissions", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        }
+        ) { Text(stringResource(R.string.grant_permissions), fontWeight = FontWeight.Bold, fontSize = 16.sp) }
     }
 }
